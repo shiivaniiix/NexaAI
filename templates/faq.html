@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">Frequently Asked Questions</h2>
+        </div>
+        
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+            {% for faq in faqs %}
+            <div class="p-6">
+                <button onclick="toggleAnswer('{{ faq.id }}')" class="w-full flex justify-between items-center text-left">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">{{ faq.question }}</h3>
+                    <i class="fas fa-chevron-down text-gray-500 dark:text-gray-400 transform transition-transform duration-200" id="icon-{{ faq.id }}"></i>
+                </button>
+                <div id="answer-{{ faq.id }}" class="mt-4 text-gray-600 dark:text-gray-400 hidden">
+                    {{ faq.answer }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAnswer(faqId) {
+    const answer = document.getElementById(`answer-${faqId}`);
+    const icon = document.getElementById(`icon-${faqId}`);
+    
+    if (answer.classList.contains('hidden')) {
+        answer.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+    } else {
+        answer.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+    }
+}
+</script>
+{% endblock %} 

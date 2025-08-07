@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8 text-gray-800 dark:text-white">Admin Dashboard</h1>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Total Users Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-500 dark:text-blue-300">
+                    <i class="fas fa-users text-2xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-gray-600 dark:text-gray-400 text-sm">Total Users</h2>
+                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ total_users }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Queries Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-green-100 dark:bg-green-900 text-green-500 dark:text-green-300">
+                    <i class="fas fa-comments text-2xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-gray-600 dark:text-gray-400 text-sm">Total Queries</h2>
+                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ total_queries }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flagged Users Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-red-100 dark:bg-red-900 text-red-500 dark:text-red-300">
+                    <i class="fas fa-flag text-2xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-gray-600 dark:text-gray-400 text-sm">Flagged Users</h2>
+                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ flagged_users }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Users Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Users</h2>
+                <div class="flex space-x-4">
+                    <!-- Filter Dropdown -->
+                    <select id="userFilter" class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="all">All Users</option>
+                        <option value="flagged">Flagged Users</option>
+                        <option value="unflagged">Unflagged Users</option>
+                    </select>
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search users..." 
+                               class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg pl-10 pr-4 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">System ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Message</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for user in users %}
+                    <tr class="user-row" data-flagged="{{ 'true' if user.is_flagged else 'false' }}">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{{ user.system_id }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{{ user.name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{{ user.email }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if user.is_flagged %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                                Flagged
+                            </span>
+                            {% else %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                Active
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {% if user.is_flagged %}
+                            <button onclick="openMessageModal('{{ user.id }}', '{{ user.flag_type }}')" 
+                                    class="text-primary-600 hover:text-primary-900 dark:text-primary-400 dark:hover:text-primary-300">
+                                <i class="fas fa-envelope"></i> Send Message
+                            </button>
+                            {% else %}
+                            <span class="text-gray-400">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div id="messageModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+        <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Send Message to User</h3>
+        <div class="mb-4">
+            <label for="messageType" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message Type</label>
+            <select id="messageType" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white">
+                <option value="self_harm">Self-harm Alert</option>
+                <option value="crime">Crime Alert</option>
+                <option value="custom">Custom Message</option>
+            </select>
+        </div>
+        <div class="mb-4">
+            <label for="messageContent" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message Content</label>
+            <textarea id="messageContent" rows="4" 
+                      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+        </div>
+        <div class="flex justify-end space-x-4">
+            <button onclick="closeMessageModal()" 
+                    class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">
+                Cancel
+            </button>
+            <button onclick="sendMessage()" 
+                    class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
+                Send
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentUserId = null;
+
+function openMessageModal(userId, flagType) {
+    currentUserId = userId;
+    const modal = document.getElementById('messageModal');
+    const messageType = document.getElementById('messageType');
+    const messageContent = document.getElementById('messageContent');
+    
+    // Set default message based on flag type
+    if (flagType === 'self_harm') {
+        messageType.value = 'self_harm';
+        messageContent.value = "Hi there, it sounds like you're going through a tough time. Please remember you're not alone. You're loved and there is support available. ❤️";
+    } else if (flagType === 'crime') {
+        messageType.value = 'crime';
+        messageContent.value = "Your recent message contains language that violates our community guidelines. Repeated offenses may result in account suspension.";
+    } else {
+        messageType.value = 'custom';
+        messageContent.value = '';
+    }
+    
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeMessageModal() {
+    const modal = document.getElementById('messageModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    currentUserId = null;
+    document.getElementById('messageContent').value = '';
+}
+
+function sendMessage() {
+    const messageType = document.getElementById('messageType').value;
+    const messageContent = document.getElementById('messageContent').value.trim();
+    
+    if (!messageContent) {
+        alert('Please enter a message');
+        return;
+    }
+
+    fetch(`/api/admin/users/${currentUserId}/message`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            type: messageType,
+            content: messageContent
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            alert('Message sent successfully');
+            closeMessageModal();
+        } else {
+            alert('Failed to send message');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to send message');
+    });
+}
+
+// Filter and search functionality
+document.getElementById('userFilter').addEventListener('change', filterUsers);
+document.getElementById('searchInput').addEventListener('input', filterUsers);
+
+function filterUsers() {
+    const filter = document.getElementById('userFilter').value;
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('.user-row');
+
+    rows.forEach(row => {
+        const isFlagged = row.dataset.flagged === 'true';
+        const text = row.textContent.toLowerCase();
+        const matchesSearch = text.includes(search);
+        const matchesFilter = filter === 'all' || 
+                            (filter === 'flagged' && isFlagged) || 
+                            (filter === 'unflagged' && !isFlagged);
+
+        row.style.display = matchesSearch && matchesFilter ? '' : 'none';
+    });
+}
+</script>
+{% endblock %} 
